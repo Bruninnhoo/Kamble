@@ -42,12 +42,12 @@ Se a mensagem junta dois assuntos, provavelmente são dois commits.
 
 ## Verificação
 
-| Comando          | O que confere                              |
-| ---------------- | ------------------------------------------ |
-| `pnpm build`     | Build dos apps                             |
-| `pnpm lint`      | Lint, hoje com falhas conhecidas (Etapa 2) |
-| `pnpm typecheck` | Tipos de todos os pacotes                  |
-| `pnpm test`      | Testes da API                              |
+| Comando          | O que confere                          |
+| ---------------- | -------------------------------------- |
+| `pnpm build`     | Build dos apps                         |
+| `pnpm lint`      | Lint dos apps, sem avisos              |
+| `pnpm typecheck` | Tipos de todos os pacotes              |
+| `pnpm test`      | Testes da API (Jest) e do web (Vitest) |
 
 Regra de negócio, permissão ou validação nova leva um teste no mesmo commit.
 
@@ -55,11 +55,11 @@ Regra de negócio, permissão ou validação nova leva um teste no mesmo commit.
 
 O workflow é o [ci.yml](.github/workflows/ci.yml). O deploy entra na Etapa 4:
 
-| Momento         | O que roda                                             |
-| --------------- | ------------------------------------------------------ |
-| PR              | Typecheck, testes, build, migrations e build da imagem |
-| Merge na `main` | O mesmo, e publicação da imagem no GHCR                |
-| Após a Etapa 4  | Deploy automático, com retorno a uma versão anterior   |
+| Momento         | O que roda                                           |
+| --------------- | ---------------------------------------------------- |
+| PR              | Lint, typecheck, testes, build, migrations e imagem  |
+| Merge na `main` | O mesmo, e publicação da imagem no GHCR              |
+| Após a Etapa 4  | Deploy automático, com retorno a uma versão anterior |
 
 ## Segredos
 

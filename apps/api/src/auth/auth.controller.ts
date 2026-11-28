@@ -1,9 +1,13 @@
 import { Controller, Post, Body, HttpCode, HttpStatus } from '@nestjs/common'
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger'
+import { Throttle } from '@nestjs/throttler'
 import { AuthService } from './auth.service'
 import { LoginDto, RegisterDto } from './dto/auth.dto'
+import { AUTH_THROTTLE } from '../throttler/http-throttler.guard'
 
 @ApiTags('Auth')
+@ApiResponse({ status: 429, description: 'Limite de requisições excedido' })
+@Throttle(AUTH_THROTTLE)
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}

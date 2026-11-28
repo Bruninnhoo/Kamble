@@ -2,18 +2,18 @@
 
 Cada etapa tem uma branch, um PR e um critério de pronto. Cada tarefa tem o tamanho de um commit. As regras de trabalho estão no [CONTRIBUTING](../CONTRIBUTING.md).
 
-| Etapa                  | Estado                             |
-| ---------------------- | ---------------------------------- |
-| 0. Documentação        | Concluída                          |
-| 1. Git, CI/CD e DevOps | Concluída                          |
-| 2. Rodar e limpar      | Concluída                          |
-| 3. Segurança e sessão  | Próxima                            |
-| 4. Hospedagem e CD     | Planejada                          |
-| 5. Tela da turma       | Planejada                          |
-| 6. Convite             | Planejada                          |
-| 7. Preparação          | Planejada                          |
-| 8. Demo por visitante  | Planejada                          |
-| 9. Fechamento          | Planejada                          |
+| Etapa                  | Estado    |
+| ---------------------- | --------- |
+| 0. Documentação        | Concluída |
+| 1. Git, CI/CD e DevOps | Concluída |
+| 2. Rodar e limpar      | Concluída |
+| 3. Segurança e sessão  | Concluída |
+| 4. Hospedagem e CD     | Próxima   |
+| 5. Tela da turma       | Planejada |
+| 6. Convite             | Planejada |
+| 7. Preparação          | Planejada |
+| 8. Demo por visitante  | Planejada |
+| 9. Fechamento          | Planejada |
 
 ## Etapa 0: Documentação
 
@@ -71,17 +71,17 @@ Branches `chore/devops-foundation`, `ci/delivery-pipeline` e `ci/publish-image`.
 
 ## Etapa 3: Segurança e sessão
 
-Cada item leva o seu teste.
+Branch `fix/security-session`. Cada item leva o seu teste.
 
-- [ ] 3.1 Restringir `GET /classes/:id`
-- [ ] 3.2 Restringir a consulta de aulas
-- [ ] 3.3 Restringir `GET /users/:id`
-- [ ] 3.4 Limite de requisições
-- [ ] 3.5 Chat e sinais só entre participantes da sala
-- [ ] 3.6 Refresh token único
-- [ ] 3.7 Renovar a sessão no cliente
-- [ ] 3.8 Recuperar o estado da aula ao entrar e recusar aula encerrada
-- [ ] 3.9 Handoff
+- [x] 3.1 Restringir `GET /classes/:id`
+- [x] 3.2 Restringir a consulta de aulas
+- [x] 3.3 Restringir `GET /users/:id`
+- [x] 3.4 Limite de requisições
+- [x] 3.5 Chat e sinais só entre participantes da sala
+- [x] 3.6 Refresh token único
+- [x] 3.7 Renovar a sessão no cliente
+- [x] 3.8 Recuperar o estado da aula ao entrar e recusar aula encerrada
+- [x] 3.9 Handoff
 
 **Pronto quando:** um usuário de fora da turma recebe 403, e a sessão passa de 15 minutos sem novo login.
 
@@ -93,7 +93,8 @@ Cada item leva o seu teste.
 - [ ] 4.4 Deploy automático com migrations
 - [ ] 4.5 Testar o retorno a uma versão anterior
 - [ ] 4.6 Encerrar a API ao receber o sinal de parada e reduzir a imagem
-- [ ] 4.7 Handoff
+- [ ] 4.7 `trust proxy` no Express, para o limite de requisições ver o IP de quem chama
+- [ ] 4.8 Handoff
 
 **Pronto quando:** um merge na `main` publica a nova versão, e `/health` responde.
 
@@ -145,6 +146,8 @@ Cada item leva o seu teste.
 
 - [ ] 9.1 TURN
 - [ ] 9.2 Teste manual em celular e entre redes diferentes
-- [ ] 9.3 Prints, vídeo e README final
+- [ ] 9.3 Validar tipo e tamanho da mensagem do chat, com teste
+- [ ] 9.4 Unificar a checagem de membro da turma, hoje repetida em `classes` e `sessions`
+- [ ] 9.5 Prints, vídeo e README final
 
 **Pronto quando:** o vídeo conecta entre redes diferentes, e o README tem o link público.

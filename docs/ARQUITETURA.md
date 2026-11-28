@@ -40,7 +40,7 @@ As tarefas são executadas com Turborepo e pnpm workspaces.
 
 | Caminho em `apps/web/src`   | Responsabilidade                                           |
 | --------------------------- | ---------------------------------------------------------- |
-| `lib/api.ts`                | Cliente HTTP e sessão em `localStorage`                    |
+| `lib/api.ts`                | Cliente HTTP, sessão em `localStorage` e sua renovação     |
 | `lib/socket.ts`             | Conexão Socket.IO                                          |
 | `lib/useWebRTC.ts`          | Mídia, conexões entre participantes, chat e estado da aula |
 | `lib/useBook.ts`            | Livro e lousa sincronizados                                |
@@ -71,29 +71,37 @@ O schema também tem `ClassSchedule`, `Assignment`, `AssignmentSubmission` e `Pa
 
 Prefixo `/api/v1`. O Swagger fica em `/api/docs`.
 
-| Rota                                  | Acesso hoje                                | Acesso desejado                         |
-| ------------------------------------- | ------------------------------------------ | --------------------------------------- |
-| `POST /auth/register`                 | Público                                    | Público, com limite de requisições      |
-| `POST /auth/login`                    | Público                                    | Público, com limite de requisições      |
-| `POST /auth/refresh`                  | Quem tem o refresh token                   | Igual, com limite de requisições        |
-| `POST /auth/logout`                   | Quem tem o refresh token                   | Igual                                   |
-| `GET /users/me`                       | Usuário logado                             | Igual                                   |
-| `GET /users`                          | `ADMIN`                                    | Igual                                   |
-| `GET /users/:id`                      | **Qualquer usuário logado** (expõe e-mail) | Próprio usuário ou `ADMIN`              |
-| `POST /classes`                       | `TEACHER`                                  | Igual                                   |
-| `GET /classes/my`                     | `TEACHER`                                  | Igual                                   |
-| `GET /classes/enrolled`               | `STUDENT`                                  | Igual                                   |
-| `GET /classes/:id`                    | **Qualquer usuário logado**                | Professor da turma ou aluno matriculado |
-| `POST /classes/:id/books`             | Professor da turma                         | Igual                                   |
-| `GET /classes/:id/books`              | Professor da turma ou aluno matriculado    | Igual                                   |
-| `GET /classes/:id/books/:bookId/file` | Professor da turma ou aluno matriculado    | Igual                                   |
-| `GET /classes/:classId/sessions`      | **Qualquer usuário logado**                | Professor da turma ou aluno matriculado |
-| `POST /sessions`                      | Professor da turma                         | Igual                                   |
-| `GET /sessions/:id`                   | **Qualquer usuário logado**                | Professor da turma ou aluno matriculado |
-| `PATCH /sessions/:id/start`           | Professor da aula                          | Igual                                   |
-| `PATCH /sessions/:id/end`             | Professor da aula                          | Igual                                   |
+| Rota                                  | Acesso                                  |
+| ------------------------------------- | --------------------------------------- |
+| `POST /auth/register`                 | Público                                 |
+| `POST /auth/login`                    | Público                                 |
+| `POST /auth/refresh`                  | Quem tem o refresh token                |
+| `POST /auth/logout`                   | Quem tem o refresh token                |
+| `GET /users/me`                       | Usuário logado                          |
+| `GET /users`                          | `ADMIN`                                 |
+| `GET /users/:id`                      | Próprio usuário ou `ADMIN`              |
+| `POST /classes`                       | `TEACHER`                               |
+| `GET /classes/my`                     | `TEACHER`                               |
+| `GET /classes/enrolled`               | `STUDENT`                               |
+| `GET /classes/:id`                    | Professor da turma ou aluno matriculado |
+| `POST /classes/:id/books`             | Professor da turma                      |
+| `GET /classes/:id/books`              | Professor da turma ou aluno matriculado |
+| `GET /classes/:id/books/:bookId/file` | Professor da turma ou aluno matriculado |
+| `GET /classes/:classId/sessions`      | Professor da turma ou aluno matriculado |
+| `POST /sessions`                      | Professor da turma                      |
+| `GET /sessions/:id`                   | Professor da turma ou aluno matriculado |
+| `PATCH /sessions/:id/start`           | Professor da aula                       |
+| `PATCH /sessions/:id/end`             | Professor da aula                       |
 
-A verificação desejada já existe: `canAccessClass`, em `apps/api/src/classes/classes.service.ts`.
+Quem está fora recebe 403; turma, aula ou usuário inexistente, 404.
+
+### Limite de requisições
+
+Por IP, com o `HttpThrottlerGuard` (`apps/api/src/throttler`): 60 por minuto em todas as rotas e 10 por minuto nas rotas `/auth`. O `/health` fica de fora. Acima do limite, a resposta é 429.
+
+### Sessão no cliente
+
+O access token vale 15 minutos, e o refresh token, 7 dias, com rotação a cada uso. O `lib/api.ts` renova a sessão quando faltam menos de 30 segundos para o access token vencer, ou depois de um 401, e repete a chamada. Chamadas simultâneas esperam a mesma renovação. Se ela falha, a sessão é limpa e o navegador vai para o login. O socket pede um token válido a cada conexão.
 
 ## Eventos de socket
 
@@ -101,17 +109,17 @@ Namespace `/calls`, autenticado com o access token na conexão.
 
 ### Do navegador para a API
 
-| Evento                                              | Quem pode hoje                                                      | Efeito                          |
-| --------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------- |
-| `join-room`                                         | Professor da aula ou aluno matriculado, se a aula não foi cancelada | Entra na sala                   |
-| `leave-room`                                        | Qualquer conectado                                                  | Sai da sala                     |
-| `offer`, `answer`, `ice-candidate`                  | **Qualquer conectado**                                              | Repassa o sinal ao destinatário |
-| `session-started`, `session-ended`                  | Professor da aula                                                   | Muda o estado da aula           |
-| `book-open`, `book-page`, `draw-clear`, `pen-grant` | Professor na sala                                                   | Controla livro, lousa e caneta  |
-| `draw-stroke`                                       | Na sala: professor ou quem tem a caneta                             | Desenha                         |
-| `chat-message`                                      | **Qualquer conectado**                                              | Envia mensagem à sala informada |
+| Evento                                              | Quem pode                                                           | Efeito                                     |
+| --------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------ |
+| `join-room`                                         | Professor da aula ou aluno matriculado, se a aula não foi cancelada | Entra na sala, se a aula não foi encerrada |
+| `leave-room`                                        | Qualquer conectado                                                  | Sai da sala                                |
+| `offer`, `answer`, `ice-candidate`                  | Na sala, e só para quem também está nela                            | Repassa o sinal ao destinatário            |
+| `session-started`, `session-ended`                  | Professor da aula                                                   | Muda o estado da aula                      |
+| `book-open`, `book-page`, `draw-clear`, `pen-grant` | Professor na sala                                                   | Controla livro, lousa e caneta             |
+| `draw-stroke`                                       | Na sala: professor ou quem tem a caneta                             | Desenha                                    |
+| `chat-message`                                      | Na sala                                                             | Envia mensagem à sala                      |
 
-Os itens em negrito devem passar a exigir que o remetente esteja na sala. Nos sinais, o destinatário também.
+No `join-room`, quem entra numa aula ao vivo recebe `session-live`, e quem tenta entrar numa aula encerrada recebe `session-finished` e fica fora da sala. Assim, o estado da aula volta depois de recarregar a página.
 
 ### Da API para o navegador
 
@@ -135,7 +143,7 @@ sequenceDiagram
   A-->>P: áudio e vídeo (WebRTC)
 ```
 
-Quem entra liga para quem já está na sala. A troca de `ice-candidate` foi omitida do diagrama. Este é o fluxo projetado: um problema em `lib/socket.ts` (tarefa 2.2) provavelmente impede que ele se complete hoje.
+Quem entra liga para quem já está na sala. A troca de `ice-candidate` foi omitida do diagrama.
 
 ## Decisões
 
@@ -152,5 +160,5 @@ Quem entra liga para quem já está na sala. A troca de `ice-candidate` foi omit
 - Só há STUN: em algumas redes o vídeo não conecta sem TURN.
 - PDFs ficam no disco da API, e muitas hospedagens apagam esse disco a cada deploy.
 - O upload de até 50 MB passa pela memória da API.
-- O cliente não renova o access token, que expira em 15 minutos.
-- O `ThrottlerModule` está configurado, mas sem guard, portanto não limita nada.
+- O chat não é guardado: some ao recarregar a página.
+- Atrás de um proxy, o limite de requisições vê o IP do proxy até o Express confiar nele (tarefa 4.7).

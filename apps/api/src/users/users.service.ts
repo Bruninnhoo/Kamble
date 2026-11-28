@@ -1,9 +1,20 @@
-import { Injectable } from '@nestjs/common'
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common'
 import { PrismaService } from '../prisma/prisma.service'
+import { JwtPayload } from '../auth/decorators/current-user.decorator'
 
 @Injectable()
 export class UsersService {
   constructor(private prisma: PrismaService) {}
+
+  /** The user themself or an ADMIN, else 403. */
+  async findForRequester(id: string, requester: JwtPayload) {
+    if (requester.sub !== id && requester.role !== 'ADMIN') {
+      throw new ForbiddenException('Você não tem acesso a este usuário')
+    }
+    const user = await this.findById(id)
+    if (!user) throw new NotFoundException('Usuário não encontrado')
+    return user
+  }
 
   async findById(id: string) {
     const user = await this.prisma.user.findUnique({
