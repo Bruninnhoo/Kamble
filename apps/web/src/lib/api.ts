@@ -75,6 +75,74 @@ export function getRefreshToken(): string | null {
   return typeof window !== 'undefined' ? localStorage.getItem('kamble_refresh_token') : null
 }
 
+// ── Renovação da sessão ────────────────────────────────────────────────────
+
+/** Renova antes do vencimento, para não perder uma chamada no limite. */
+const REFRESH_MARGIN_MS = 30_000
+
+/** Instante de expiração do JWT em ms, ou null se não der para ler. */
+function tokenExpiresAt(token: string): number | null {
+  try {
+    const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    const { exp } = JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '='))) as { exp?: number }
+    return typeof exp === 'number' ? exp * 1000 : null
+  } catch {
+    return null
+  }
+}
+
+// O refresh token é rotativo: duas renovações ao mesmo tempo fariam a segunda falhar.
+// Por isso, as chamadas simultâneas esperam a mesma renovação.
+let refreshing: Promise<string | null> | null = null
+
+/** Troca o refresh token por um novo par. Se falhar, encerra a sessão e leva ao login. */
+export function refreshSession(): Promise<string | null> {
+  refreshing ??= (async () => {
+    const refreshToken = getRefreshToken()
+    try {
+      if (!refreshToken) throw new Error('Sem refresh token')
+      const tokens = await post<AuthTokens>('/api/v1/auth/refresh', { refreshToken })
+      localStorage.setItem('kamble_access_token', tokens.accessToken)
+      localStorage.setItem('kamble_refresh_token', tokens.refreshToken)
+      return tokens.accessToken
+    } catch {
+      clearSession()
+      // Outside React there is no router; a full reload also drops the room and socket state
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign('/auth/login')
+      return null
+    } finally {
+      refreshing = null
+    }
+  })()
+  return refreshing
+}
+
+/** Access token válido, renovado antes se estiver perto de vencer. */
+export async function getValidAccessToken(): Promise<string | null> {
+  const token = getAccessToken()
+  if (!token) return null
+  const expiresAt = tokenExpiresAt(token)
+  if (expiresAt !== null && expiresAt - Date.now() < REFRESH_MARGIN_MS) return refreshSession()
+  return token
+}
+
+/** fetch com o access token. Num 401, renova a sessão uma vez e repete a chamada. */
+async function authFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const send = (token: string | null) =>
+    fetch(`${BASE}${path}`, {
+      ...init,
+      headers: { ...init.headers, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    })
+
+  const token = await getValidAccessToken()
+  const res = await send(token)
+  if (res.status !== 401 || !token) return res
+
+  const renewed = await refreshSession()
+  return renewed ? send(renewed) : res
+}
+
 // ── Tipos de turmas ────────────────────────────────────────────────────────
 
 export type EnglishLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'
@@ -100,10 +168,7 @@ export interface CreateClassPayload {
 // ── Helper autenticado ─────────────────────────────────────────────────────
 
 async function authGet<T>(path: string): Promise<T> {
-  const token = getAccessToken()
-  const res = await fetch(`${BASE}${path}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  })
+  const res = await authFetch(path)
   const data = await res.json()
   if (!res.ok) {
     const err = data as ApiError
@@ -114,13 +179,9 @@ async function authGet<T>(path: string): Promise<T> {
 }
 
 async function authPost<T>(path: string, body: unknown): Promise<T> {
-  const token = getAccessToken()
-  const res = await fetch(`${BASE}${path}`, {
+  const res = await authFetch(path, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
   const data = await res.json()
@@ -170,11 +231,7 @@ export interface CreateSessionPayload {
 }
 
 async function authPatch<T>(path: string): Promise<T> {
-  const token = getAccessToken()
-  const res = await fetch(`${BASE}${path}`, {
-    method: 'PATCH',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  })
+  const res = await authFetch(path, { method: 'PATCH' })
   const data = await res.json()
   if (!res.ok) {
     const err = data as ApiError
@@ -219,12 +276,7 @@ export const booksApi = {
     const form = new FormData()
     form.append('file', file)
     if (title) form.append('title', title)
-    const token = getAccessToken()
-    const res = await fetch(`${BASE}/api/v1/classes/${classId}/books`, {
-      method: 'POST',
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-      body: form,
-    })
+    const res = await authFetch(`/api/v1/classes/${classId}/books`, { method: 'POST', body: form })
     const data = await res.json()
     if (!res.ok) {
       const err = data as ApiError
@@ -235,10 +287,7 @@ export const booksApi = {
 
   /** Fetches the PDF bytes with auth (the file route is not public). */
   file: async (classId: string, bookId: string) => {
-    const token = getAccessToken()
-    const res = await fetch(`${BASE}/api/v1/classes/${classId}/books/${bookId}/file`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    })
+    const res = await authFetch(`/api/v1/classes/${classId}/books/${bookId}/file`)
     if (!res.ok) throw new Error('Não foi possível carregar o livro')
     return res.arrayBuffer()
   },
@@ -252,9 +301,6 @@ export const authApi = {
 
   register: (name: string, email: string, password: string, role: 'STUDENT' | 'TEACHER') =>
     post<AuthResponse>('/api/v1/auth/register', { name, email, password, role }),
-
-  refresh: (refreshToken: string) =>
-    post<AuthTokens>('/api/v1/auth/refresh', { refreshToken }),
 
   logout: async (refreshToken: string) => {
     await post('/api/v1/auth/logout', { refreshToken })

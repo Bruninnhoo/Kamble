@@ -197,7 +197,7 @@ export default function SessionRoomPage() {
   const chatOpen = chatChoice ?? isDesktop
   const [isJoined, setIsJoined] = useState(false)
 
-  const socket = authToken ? getCallSocket(authToken) : null
+  const socket = authToken ? getCallSocket() : null
 
   const {
     localStream,
