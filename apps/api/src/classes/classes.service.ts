@@ -75,7 +75,7 @@ export class ClassesService {
     }))
   }
 
-  async findById(id: string) {
+  async findById(id: string, userId: string) {
     const cls = await this.prisma.class.findUnique({
       where: { id },
       include: {
@@ -84,6 +84,7 @@ export class ClassesService {
       },
     })
     if (!cls) throw new NotFoundException('Turma não encontrada')
+    await this.assertAccess(id, userId)
     return { ...cls, studentsCount: cls._count.enrollments }
   }
 

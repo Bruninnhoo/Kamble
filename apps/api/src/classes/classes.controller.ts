@@ -55,8 +55,10 @@ export class ClassesController {
   @Get(':id')
   @ApiOperation({ summary: 'Buscar detalhes de uma turma' })
   @ApiResponse({ status: 200, type: ClassResponseDto })
-  findOne(@Param('id') id: string) {
-    return this.classesService.findById(id)
+  @ApiResponse({ status: 403, description: 'Usuário fora da turma' })
+  @ApiResponse({ status: 404, description: 'Turma não encontrada' })
+  findOne(@Param('id') id: string, @CurrentUser('sub') userId: string) {
+    return this.classesService.findById(id, userId)
   }
 
   // ── Books ─────────────────────────────────────────────────────────────────
