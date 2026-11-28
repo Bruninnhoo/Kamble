@@ -38,15 +38,19 @@ export class SessionsController {
   @Get('sessions/:id')
   @ApiOperation({ summary: 'Buscar detalhes de uma sessão' })
   @ApiResponse({ status: 200, type: SessionResponseDto })
-  findOne(@Param('id') id: string) {
-    return this.sessionsService.findById(id)
+  @ApiResponse({ status: 403, description: 'Usuário fora da turma' })
+  @ApiResponse({ status: 404, description: 'Sessão não encontrada' })
+  findOne(@Param('id') id: string, @CurrentUser('sub') userId: string) {
+    return this.sessionsService.findById(id, userId)
   }
 
   @Get('classes/:classId/sessions')
   @ApiOperation({ summary: 'Listar sessões de uma turma' })
   @ApiResponse({ status: 200, type: [SessionResponseDto] })
-  findByClass(@Param('classId') classId: string) {
-    return this.sessionsService.findByClass(classId)
+  @ApiResponse({ status: 403, description: 'Usuário fora da turma' })
+  @ApiResponse({ status: 404, description: 'Turma não encontrada' })
+  findByClass(@Param('classId') classId: string, @CurrentUser('sub') userId: string) {
+    return this.sessionsService.findByClass(classId, userId)
   }
 
   // ── Start / End ───────────────────────────────────────────────────────────
