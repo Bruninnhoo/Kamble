@@ -56,3 +56,37 @@ describe('SessionsService.findByClass', () => {
     await expect(service.findByClass('missing', 'anyone')).rejects.toThrow(NotFoundException)
   })
 })
+
+describe('SessionsService.joinStatus', () => {
+  const sessionFor = (status: string, teacherUserId: string, enrolled: boolean) => ({
+    status,
+    teacher: { userId: teacherUserId },
+    class: { enrollments: enrolled ? [{ id: 'enrollment-1' }] : [] },
+  })
+  const serviceFinding = (found: unknown) =>
+    new SessionsService({
+      session: { findUnique: jest.fn().mockResolvedValue(found) },
+    } as unknown as PrismaService)
+
+  it('returns the status to the teacher of the session', async () => {
+    const service = serviceFinding(sessionFor('LIVE', 'teacher', false))
+    await expect(service.joinStatus('session-1', 'teacher')).resolves.toBe('LIVE')
+  })
+
+  it('returns the status to an enrolled student, also when the session ended', async () => {
+    const service = serviceFinding(sessionFor('ENDED', 'teacher', true))
+    await expect(service.joinStatus('session-1', 'student')).resolves.toBe('ENDED')
+  })
+
+  it('returns null to a user outside the class', async () => {
+    const service = serviceFinding(sessionFor('LIVE', 'teacher', false))
+    await expect(service.joinStatus('session-1', 'outsider')).resolves.toBeNull()
+  })
+
+  it('returns null for a cancelled or missing session', async () => {
+    await expect(
+      serviceFinding(sessionFor('CANCELLED', 'teacher', true)).joinStatus('session-1', 'teacher'),
+    ).resolves.toBeNull()
+    await expect(serviceFinding(null).joinStatus('missing', 'teacher')).resolves.toBeNull()
+  })
+})

@@ -15,11 +15,11 @@ const socket = (id: string, rooms: string[]): FakeSocket => ({
   emit: jest.fn(),
 })
 
-const setup = () => {
+const setup = (joinStatus: string | null = 'SCHEDULED') => {
   const gateway = new SessionsGateway(
     {} as JwtService,
     {} as ConfigService,
-    {} as SessionsService,
+    { joinStatus: jest.fn().mockResolvedValue(joinStatus) } as unknown as SessionsService,
   )
   const inRoom = socket('a', ['session-1'])
   const peer = socket('b', ['session-1'])
@@ -86,5 +86,50 @@ describe('SessionsGateway chat', () => {
       gateway.handleChatMessage(asClient(outsider), { sessionId: 'session-1', message: 'hi' }),
     ).toThrow(WsException)
     expect(roomEmit).not.toHaveBeenCalled()
+  })
+})
+
+describe('SessionsGateway join-room', () => {
+  /** A socket that can join rooms, as socket.io's would. */
+  const joiner = () => {
+    const s = socket('d', [])
+    return Object.assign(s, {
+      join: jest.fn((room: string) => void s.rooms.add(room)),
+      to: jest.fn(() => ({ emit: jest.fn() })),
+    })
+  }
+  const eventsOf = (s: FakeSocket) => s.emit.mock.calls.map(([event]) => event as string)
+
+  it('joins a scheduled session without marking it live', async () => {
+    const { gateway } = setup('SCHEDULED')
+    const client = joiner()
+    await gateway.handleJoinRoom(asClient(client), { sessionId: 'session-1' })
+    expect(client.rooms.has('session-1')).toBe(true)
+    expect(eventsOf(client)).not.toContain('session-live')
+  })
+
+  it('tells a user joining a live session that it is live', async () => {
+    const { gateway } = setup('LIVE')
+    const client = joiner()
+    await gateway.handleJoinRoom(asClient(client), { sessionId: 'session-1' })
+    expect(client.rooms.has('session-1')).toBe(true)
+    expect(client.emit).toHaveBeenCalledWith('session-live', { sessionId: 'session-1' })
+  })
+
+  it('refuses to join an ended session and says it is over', async () => {
+    const { gateway } = setup('ENDED')
+    const client = joiner()
+    await gateway.handleJoinRoom(asClient(client), { sessionId: 'session-1' })
+    expect(client.join).not.toHaveBeenCalled()
+    expect(eventsOf(client)).toEqual(['session-finished'])
+  })
+
+  it('refuses a user who may not join', async () => {
+    const { gateway } = setup(null)
+    const client = joiner()
+    await expect(
+      gateway.handleJoinRoom(asClient(client), { sessionId: 'session-1' }),
+    ).rejects.toThrow(WsException)
+    expect(client.join).not.toHaveBeenCalled()
   })
 })

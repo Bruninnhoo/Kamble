@@ -103,13 +103,21 @@ export class SessionsGateway implements OnGatewayConnection, OnGatewayDisconnect
   ) {
     const { sessionId } = data
 
-    // Verify user can join
-    const allowed = await this.sessionsService.canJoin(sessionId, client.userId)
-    if (!allowed) {
+    const status = await this.sessionsService.joinStatus(sessionId, client.userId)
+    if (!status) {
       throw new WsException('Você não tem permissão para entrar nesta sessão')
     }
 
+    // An ended session is not joined; the client shows that it is over
+    if (status === 'ENDED') {
+      client.emit('session-finished', { sessionId })
+      return { event: 'ended', sessionId }
+    }
+
     await client.join(sessionId)
+
+    // Restore the status after a reload; the client starts as waiting
+    if (status === 'LIVE') client.emit('session-live', { sessionId })
 
     if (!this.rooms.has(sessionId)) {
       this.rooms.set(sessionId, new Set())
@@ -317,7 +325,7 @@ export class SessionsGateway implements OnGatewayConnection, OnGatewayDisconnect
     target.emit(event, { from: client.id, signal: data.signal })
   }
 
-  // canJoin only admits the session's own teacher, so TEACHER inside the room is that teacher
+  // joinStatus only admits the session's own teacher, so TEACHER inside the room is that teacher
   private _assertTeacherInRoom(client: AuthenticatedSocket, sessionId: string) {
     this._assertInRoom(client, sessionId)
     if (client.role !== 'TEACHER') throw new WsException('Apenas o professor pode fazer isso')

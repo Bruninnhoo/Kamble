@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   BadRequestException,
 } from '@nestjs/common'
+import { SessionStatus } from '@prisma/client'
 import { PrismaService } from '../prisma/prisma.service'
 import { CreateSessionDto } from './dto/session.dto'
 
@@ -97,11 +98,11 @@ export class SessionsService {
   // ── Auth helper ───────────────────────────────────────────────────────────
 
   /**
-   * Returns true if the user can join this session:
-   *  - Teacher of this session
-   *  - Student enrolled in the class
+   * Status of the session for a user about to join, or null if they may not:
+   * only the session's teacher or an enrolled student, and never a cancelled session.
+   * An ENDED session is returned so the room can tell the user it is over.
    */
-  async canJoin(sessionId: string, userId: string): Promise<boolean> {
+  async joinStatus(sessionId: string, userId: string): Promise<SessionStatus | null> {
     const session = await this.prisma.session.findUnique({
       where: { id: sessionId },
       include: {
@@ -118,12 +119,11 @@ export class SessionsService {
         },
       },
     })
-    if (!session) return false
-    if (session.status === 'CANCELLED') return false
+    if (!session || session.status === 'CANCELLED') return null
 
     const isTeacher = session.teacher.userId === userId
     const isEnrolledStudent = session.class.enrollments.length > 0
-    return isTeacher || isEnrolledStudent
+    return isTeacher || isEnrolledStudent ? session.status : null
   }
 
   /** Returns the session's classId if the book belongs to that class, else null. */
