@@ -8,6 +8,7 @@ import { ConfigService } from '@nestjs/config'
 import { PrismaService } from '../prisma/prisma.service'
 import { LoginDto, RegisterDto, RegisterRole } from './dto/auth.dto'
 import * as bcrypt from 'bcryptjs'
+import { randomUUID } from 'crypto'
 
 @Injectable()
 export class AuthService {
@@ -78,9 +79,10 @@ export class AuthService {
       { expiresIn: '15m', secret: this.config.get('JWT_SECRET') },
     )
 
+    // jwtid makes each token unique; without it, two logins in the same second get the same token
     const refreshTokenValue = this.jwt.sign(
       { sub: userId },
-      { expiresIn: '7d', secret: this.config.get('JWT_REFRESH_SECRET') },
+      { expiresIn: '7d', secret: this.config.get('JWT_REFRESH_SECRET'), jwtid: randomUUID() },
     )
 
     const expiresAt = new Date()
