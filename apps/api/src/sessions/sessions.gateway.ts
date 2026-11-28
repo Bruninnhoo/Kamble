@@ -155,10 +155,7 @@ export class SessionsGateway implements OnGatewayConnection, OnGatewayDisconnect
     @ConnectedSocket() client: AuthenticatedSocket,
     @MessageBody() data: SignalPayload,
   ) {
-    this.server.to(data.to).emit('offer', {
-      from: client.id,
-      signal: data.signal,
-    })
+    this._relaySignal('offer', client, data)
   }
 
   @SubscribeMessage('answer')
@@ -166,10 +163,7 @@ export class SessionsGateway implements OnGatewayConnection, OnGatewayDisconnect
     @ConnectedSocket() client: AuthenticatedSocket,
     @MessageBody() data: SignalPayload,
   ) {
-    this.server.to(data.to).emit('answer', {
-      from: client.id,
-      signal: data.signal,
-    })
+    this._relaySignal('answer', client, data)
   }
 
   @SubscribeMessage('ice-candidate')
@@ -177,10 +171,7 @@ export class SessionsGateway implements OnGatewayConnection, OnGatewayDisconnect
     @ConnectedSocket() client: AuthenticatedSocket,
     @MessageBody() data: SignalPayload,
   ) {
-    this.server.to(data.to).emit('ice-candidate', {
-      from: client.id,
-      signal: data.signal,
-    })
+    this._relaySignal('ice-candidate', client, data)
   }
 
   // ── Session Control ───────────────────────────────────────────────────────
@@ -278,6 +269,7 @@ export class SessionsGateway implements OnGatewayConnection, OnGatewayDisconnect
     @ConnectedSocket() client: AuthenticatedSocket,
     @MessageBody() data: { sessionId: string; message: string },
   ) {
+    this._assertInRoom(client, data.sessionId)
     this.server.to(data.sessionId).emit('chat-message', {
       from: client.id,
       userId: client.userId,
@@ -309,6 +301,20 @@ export class SessionsGateway implements OnGatewayConnection, OnGatewayDisconnect
 
   private _assertInRoom(client: AuthenticatedSocket, sessionId: string) {
     if (!client.rooms.has(sessionId)) throw new WsException('Você não está nesta sessão')
+  }
+
+  /** Relays a WebRTC signal only when the sender and the recipient are both in the room. */
+  private _relaySignal(
+    event: 'offer' | 'answer' | 'ice-candidate',
+    client: AuthenticatedSocket,
+    data: SignalPayload,
+  ) {
+    this._assertInRoom(client, data.sessionId)
+    const target = this.server.sockets.get(data.to)
+    if (!target?.rooms.has(data.sessionId)) {
+      throw new WsException('Destinatário não está nesta sessão')
+    }
+    target.emit(event, { from: client.id, signal: data.signal })
   }
 
   // canJoin only admits the session's own teacher, so TEACHER inside the room is that teacher
