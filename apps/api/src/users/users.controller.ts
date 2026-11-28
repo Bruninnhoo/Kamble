@@ -1,5 +1,5 @@
 import { Controller, Get, Param, UseGuards } from '@nestjs/common'
-import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger'
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger'
 import { UsersService } from './users.service'
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard'
 import { Roles, RolesGuard } from '../auth/guards/roles.guard'
@@ -27,9 +27,11 @@ export class UsersController {
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Buscar usuário por ID' })
-  findOne(@Param('id') id: string) {
-    return this.usersService.findById(id)
+  @ApiOperation({ summary: 'Buscar usuário por ID (próprio usuário ou ADMIN)' })
+  @ApiResponse({ status: 403, description: 'Outro usuário, sem ser ADMIN' })
+  @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
+  findOne(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
+    return this.usersService.findForRequester(id, user)
   }
 }
 
