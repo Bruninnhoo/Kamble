@@ -37,13 +37,13 @@ function VideoTile({
   }, [stream])
 
   return (
-    <div className={`relative rounded-2xl overflow-hidden bg-zinc-900 aspect-video flex items-center justify-center group ${className}`}>
+    <div className={`relative rounded-2xl overflow-hidden bg-slate-800 aspect-video flex items-center justify-center group ${className}`}>
       {isCameraOff || !stream ? (
         <div className="flex flex-col items-center gap-2">
-          <div className="w-10 h-10 md:w-16 md:h-16 rounded-full bg-gradient-to-br from-lime-400 to-sky-400 flex items-center justify-center text-lg md:text-2xl font-bold text-black">
+          <div className="w-10 h-10 md:w-16 md:h-16 rounded-full bg-brand-500 flex items-center justify-center text-lg md:text-2xl font-bold text-white">
             {initials}
           </div>
-          {isCameraOff && <span className="text-xs text-zinc-500">Câmera desligada</span>}
+          {isCameraOff && <span className="text-xs text-slate-300">Câmera desligada</span>}
         </div>
       ) : (
         <video
@@ -56,7 +56,7 @@ function VideoTile({
       )}
       {action && <div className="absolute top-1.5 right-1.5">{action}</div>}
       {label && (
-        <div className="absolute bottom-2 left-2 bg-black/60 backdrop-blur-sm text-xs text-zinc-200 px-2 py-1 rounded-md">
+        <div className="absolute bottom-2 left-2 bg-slate-900/70 backdrop-blur-sm text-xs text-white px-2 py-1 rounded-md">
           {label}
         </div>
       )}
@@ -87,10 +87,10 @@ function ControlButton({
       className={`
         flex flex-col items-center justify-center gap-1 min-w-11 min-h-11 px-2.5 py-2 sm:px-4 sm:py-3 rounded-2xl text-xs font-medium transition-all duration-200 [&>span:last-child]:hidden sm:[&>span:last-child]:inline
         ${danger
-          ? 'bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white'
+          ? 'bg-red-50 text-red-600 hover:bg-red-600 hover:text-white'
           : active
-            ? 'bg-zinc-700/80 text-zinc-300 hover:bg-zinc-600'
-            : 'bg-white/5 text-zinc-500 hover:bg-white/10 hover:text-zinc-300'}
+            ? 'bg-brand-50 text-brand-700 hover:bg-brand-100'
+            : 'bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700'}
       `}
     >
       {children}
@@ -125,16 +125,16 @@ function ChatPanel({
 
   return (
     <div className="flex flex-col h-full">
-      <div className="p-4 border-b border-white/5 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-zinc-200">Chat da Aula</h3>
-        <button onClick={onClose} className="md:hidden w-11 h-11 -m-3 text-zinc-400" aria-label="Fechar chat">
+      <div className="p-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 className="text-sm font-semibold text-slate-900">Chat da Aula</h3>
+        <button onClick={onClose} className="md:hidden w-11 h-11 -m-3 text-slate-600" aria-label="Fechar chat">
           ✕
         </button>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {messages.length === 0 && (
-          <p className="text-xs text-zinc-600 text-center mt-8">Nenhuma mensagem ainda</p>
+          <p className="text-xs text-slate-500 text-center mt-8">Nenhuma mensagem ainda</p>
         )}
         {messages.map((msg, i) => (
           <div
@@ -143,13 +143,13 @@ function ChatPanel({
           >
             <div
               className={`max-w-[85%] px-3 py-2 rounded-2xl text-sm ${msg.userId === userId
-                  ? 'bg-lime-500/20 text-lime-100 rounded-br-sm'
-                  : 'bg-zinc-800/80 text-zinc-200 rounded-bl-sm'
+                  ? 'bg-brand-600 text-white rounded-br-sm'
+                  : 'bg-slate-100 text-slate-800 rounded-bl-sm'
                 }`}
             >
               {msg.message}
             </div>
-            <span className="text-[10px] text-zinc-600">
+            <span className="text-[10px] text-slate-500">
               {new Date(msg.timestamp).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
             </span>
           </div>
@@ -157,7 +157,7 @@ function ChatPanel({
         <div ref={bottomRef} />
       </div>
 
-      <div className="p-3 border-t border-white/5">
+      <div className="p-3 border-t border-slate-200">
         <div className="flex gap-2">
           <input
             id="chat-input"
@@ -165,13 +165,13 @@ function ChatPanel({
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSend()}
             placeholder="Mensagem..."
-            className="flex-1 bg-zinc-800/60 border border-white/5 rounded-xl px-3 py-2 text-sm text-zinc-200 placeholder-zinc-600 outline-none focus:border-lime-500/40 focus:bg-zinc-800 transition-all"
+            className="input flex-1 px-3 py-2"
           />
           <button
             id="chat-send-btn"
             onClick={handleSend}
             disabled={!input.trim()}
-            className="px-3 py-2 bg-lime-500/15 text-lime-400 hover:bg-lime-500 hover:text-black disabled:opacity-30 disabled:cursor-not-allowed rounded-xl text-sm transition-all duration-200"
+            className="btn-primary px-4 py-2"
           >
             ↑
           </button>
@@ -301,14 +301,14 @@ export default function SessionRoomPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#09090b] flex items-center justify-center">
-        <div className="glass rounded-2xl p-8 max-w-sm text-center">
+      <div className="min-h-screen bg-mist flex items-center justify-center">
+        <div className="card rounded-2xl p-8 max-w-sm text-center">
           <div className="text-4xl mb-4">⚠️</div>
-          <h2 className="font-semibold text-zinc-200 mb-2">Erro ao entrar na aula</h2>
-          <p className="text-sm text-zinc-500 mb-6">{error}</p>
+          <h2 className="font-semibold text-slate-900 mb-2">Erro ao entrar na aula</h2>
+          <p className="text-sm text-slate-500 mb-6">{error}</p>
           <button
             onClick={() => router.back()}
-            className="px-4 py-2 bg-zinc-800 text-zinc-300 rounded-xl text-sm hover:bg-zinc-700 transition-colors"
+            className="btn-secondary"
           >
             Voltar
           </button>
@@ -319,16 +319,16 @@ export default function SessionRoomPage() {
 
   if (sessionStatus === 'ENDED') {
     return (
-      <div className="min-h-screen bg-[#09090b] flex items-center justify-center">
-        <div className="glass rounded-2xl p-8 max-w-sm text-center">
+      <div className="min-h-screen bg-mist flex items-center justify-center">
+        <div className="card rounded-2xl p-8 max-w-sm text-center">
           <div className="text-4xl mb-4">🎓</div>
-          <h2 className="font-semibold text-zinc-200 mb-2">Aula encerrada</h2>
-          <p className="text-sm text-zinc-500 mb-6">
+          <h2 className="font-semibold text-slate-900 mb-2">Aula encerrada</h2>
+          <p className="text-sm text-slate-500 mb-6">
             {role !== 'TEACHER' ? 'Você será redirecionado em instantes...' : 'A aula foi encerrada com sucesso.'}
           </p>
           <button
             onClick={leaveRoom}
-            className="px-4 py-2 bg-lime-500/15 text-lime-400 rounded-xl text-sm hover:bg-lime-500 hover:text-black transition-all"
+            className="btn-primary"
           >
             Ir para o dashboard
           </button>
@@ -368,7 +368,7 @@ export default function SessionRoomPage() {
               <button
                 onClick={() => book.grantPen(hasPen ? null : peer.userId)}
                 title={hasPen ? 'Retirar caneta' : 'Liberar caneta'}
-                className={`w-9 h-9 rounded-full text-sm backdrop-blur-sm ${hasPen ? 'bg-lime-500 text-black' : 'bg-black/60 text-zinc-200'}`}
+                className={`w-9 h-9 rounded-full text-sm backdrop-blur-sm ${hasPen ? 'bg-brand-500 text-white' : 'bg-slate-900/70 text-white'}`}
               >
                 ✏️
               </button>
@@ -382,33 +382,33 @@ export default function SessionRoomPage() {
   }
 
   return (
-    <div className="h-dvh bg-[#09090b] flex flex-col overflow-hidden">
+    <div className="h-dvh bg-mist flex flex-col overflow-hidden">
       {/* ── Top bar ────────────────────────────────────────────────────── */}
-      <header className="h-12 md:h-14 glass border-b border-white/5 flex items-center justify-between px-3 md:px-6 shrink-0 z-10">
+      <header className="h-12 md:h-14 bg-white border-b border-slate-200 flex items-center justify-between px-3 md:px-6 shrink-0 z-10">
         <div className="flex items-center gap-3">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-400 to-lime-400 flex items-center justify-center text-black font-bold text-xs">
+          <div className="w-7 h-7 rounded-lg bg-brand-600 flex items-center justify-center text-white font-bold text-xs">
             K
           </div>
           <span className="font-semibold text-sm">Kamble</span>
-          <span className="hidden sm:inline text-zinc-700">·</span>
-          <span className="hidden sm:inline text-xs text-zinc-500 font-mono">{sessionId.slice(0, 8)}...</span>
+          <span className="hidden sm:inline text-slate-300">·</span>
+          <span className="hidden sm:inline text-xs text-slate-500 font-mono">{sessionId.slice(0, 8)}...</span>
         </div>
 
         <div className="flex items-center gap-3">
           {/* Live indicator */}
           {sessionStatus === 'LIVE' && (
-            <div className="flex items-center gap-1.5 bg-red-500/10 text-red-400 px-3 py-1 rounded-full text-xs font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />
+            <div className="flex items-center gap-1.5 bg-red-50 text-red-600 px-3 py-1 rounded-full text-xs font-medium">
+              <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
               AO VIVO
             </div>
           )}
           {sessionStatus === 'WAITING' && (
-            <div className="flex items-center gap-1.5 bg-amber-500/10 text-amber-400 px-3 py-1 rounded-full text-xs font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+            <div className="flex items-center gap-1.5 bg-amber-50 text-amber-700 px-3 py-1 rounded-full text-xs font-medium">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
               Aguardando
             </div>
           )}
-          <span className="text-xs text-zinc-600">
+          <span className="text-xs text-slate-500">
             {peersArray.length + 1} participante{peersArray.length !== 0 ? 's' : ''}
           </span>
         </div>
@@ -422,7 +422,7 @@ export default function SessionRoomPage() {
             <select
               value={book.bookId ?? ''}
               onChange={(e) => e.target.value && book.openBook(e.target.value)}
-              className="shrink-0 self-start max-w-full bg-zinc-800/60 border border-white/5 rounded-xl px-3 h-11 text-sm text-zinc-200"
+              className="shrink-0 self-start max-w-full bg-white border border-slate-200 rounded-xl px-3 h-11 text-sm text-slate-900"
             >
               <option value="">📖 Abrir livro…</option>
               {classBooks.map((b) => (
@@ -460,9 +460,9 @@ export default function SessionRoomPage() {
 
               {/* Empty state */}
               {peersArray.length === 0 && (
-                <div className="flex flex-col items-center justify-center glass rounded-2xl aspect-video">
+                <div className="flex flex-col items-center justify-center card rounded-2xl aspect-video">
                   <div className="text-3xl mb-3">👥</div>
-                  <p className="text-sm text-zinc-500 px-4 text-center">
+                  <p className="text-sm text-slate-500 px-4 text-center">
                     {isTeacher ? 'Aguardando alunos entrarem...' : 'Aguardando o professor iniciar a aula...'}
                   </p>
                 </div>
@@ -471,7 +471,7 @@ export default function SessionRoomPage() {
           )}
 
           {/* ── Control bar ──────────────────────────────────────────── */}
-          <div className="shrink-0 glass rounded-2xl p-2 md:p-3 flex flex-wrap items-center justify-center gap-1.5 md:gap-2">
+          <div className="shrink-0 card rounded-2xl p-2 md:p-3 flex flex-wrap items-center justify-center gap-1.5 md:gap-2">
             <ControlButton
               id="toggle-mic-btn"
               onClick={toggleMic}
@@ -520,7 +520,7 @@ export default function SessionRoomPage() {
               <button
                 id="start-session-btn"
                 onClick={startSession}
-                className="flex flex-col items-center justify-center gap-1 min-h-11 px-3 py-2 md:px-5 md:py-3 rounded-2xl text-xs font-semibold bg-lime-500/20 text-lime-400 hover:bg-lime-500 hover:text-black transition-all duration-200"
+                className="flex flex-col items-center justify-center gap-1 min-h-11 px-3 py-2 md:px-5 md:py-3 rounded-2xl text-xs font-semibold bg-brand-600 text-white hover:bg-brand-700 transition-all duration-200"
               >
                 <span className="text-lg">▶️</span>
                 <span className="hidden sm:inline">Iniciar aula</span>
@@ -532,7 +532,7 @@ export default function SessionRoomPage() {
               <button
                 id="end-session-btn"
                 onClick={handleEndSession}
-                className="flex flex-col items-center justify-center gap-1 min-h-11 px-3 py-2 md:px-5 md:py-3 rounded-2xl text-xs font-semibold bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition-all duration-200"
+                className="flex flex-col items-center justify-center gap-1 min-h-11 px-3 py-2 md:px-5 md:py-3 rounded-2xl text-xs font-semibold bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition-all duration-200"
               >
                 <span className="text-lg">⏹️</span>
                 <span className="hidden sm:inline">Encerrar aula</span>
@@ -541,7 +541,7 @@ export default function SessionRoomPage() {
               <button
                 id="leave-room-btn"
                 onClick={leaveRoom}
-                className="flex flex-col items-center justify-center gap-1 min-h-11 px-3 py-2 md:px-5 md:py-3 rounded-2xl text-xs font-semibold bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition-all duration-200"
+                className="flex flex-col items-center justify-center gap-1 min-h-11 px-3 py-2 md:px-5 md:py-3 rounded-2xl text-xs font-semibold bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition-all duration-200"
               >
                 <span className="text-lg">🚪</span>
                 <span className="hidden sm:inline">Sair</span>
@@ -552,7 +552,7 @@ export default function SessionRoomPage() {
 
         {/* ── Chat: sidebar on desktop, bottom drawer on mobile ──────── */}
         {chatOpen && (
-          <div className="fixed inset-x-0 bottom-0 h-[60dvh] z-20 rounded-t-2xl bg-[#121216] md:static md:h-auto md:z-auto md:rounded-none md:bg-transparent md:w-80 glass border-t md:border-t-0 md:border-l border-white/5 flex flex-col shrink-0 overflow-hidden">
+          <div className="fixed inset-x-0 bottom-0 h-[60dvh] z-20 rounded-t-2xl bg-white shadow-2xl md:shadow-none md:static md:h-auto md:z-auto md:rounded-none md:w-80 border-t md:border-t-0 md:border-l border-slate-200 flex flex-col shrink-0 overflow-hidden">
             <ChatPanel
               messages={chatMessages}
               onSend={sendChatMessage}
