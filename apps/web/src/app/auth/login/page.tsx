@@ -4,6 +4,7 @@ import { useState, FormEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { authApi, saveSession } from '@/lib/api'
+import Logo from '@/components/Logo'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -36,47 +37,42 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex">
       {/* ── Left Panel (decorativo) ─── */}
-      <div className="hidden lg:flex flex-1 relative overflow-hidden bg-gradient-to-br from-sky-950 to-zinc-900">
+      <div className="hidden lg:flex flex-1 relative overflow-hidden bg-brand-600">
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-sky-500/20 rounded-full blur-3xl" />
-          <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-lime-500/10 rounded-full blur-3xl" />
+          <div className="absolute -top-24 -right-24 w-96 h-96 bg-white/10 rounded-full" />
+          <div className="absolute -bottom-32 -left-16 w-[28rem] h-[28rem] bg-white/10 rounded-full" />
         </div>
 
         <div className="relative z-10 flex flex-col justify-between p-12 w-full">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-400 to-lime-400 flex items-center justify-center text-black font-bold text-sm">
-              K
-            </div>
-            <span className="font-semibold text-lg">Kamble</span>
-          </Link>
+          <Logo tone="light" />
 
-          <div>
-            <p className="text-2xl font-light text-zinc-200 leading-relaxed">
+          <div className="max-w-md">
+            <p className="text-3xl font-extrabold text-white leading-snug">
               Vídeo, chat, livro e lousa na mesma sala de aula.
+            </p>
+            <p className="mt-4 text-brand-100">
+              Entre para acompanhar suas turmas e participar das aulas ao vivo.
             </p>
           </div>
         </div>
       </div>
 
       {/* ── Right Panel (formulário) ─── */}
-      <div className="flex-1 flex items-center justify-center px-6 py-12">
+      <div className="flex-1 flex items-center justify-center px-6 py-12 bg-white">
         <div className="w-full max-w-md">
           {/* Logo mobile */}
-          <Link href="/" className="flex items-center gap-2 mb-10 lg:hidden">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-400 to-lime-400 flex items-center justify-center text-black font-bold text-sm">
-              K
-            </div>
-            <span className="font-semibold text-lg">Kamble</span>
-          </Link>
+          <div className="mb-10 lg:hidden">
+            <Logo />
+          </div>
 
           <div className="mb-8">
-            <h1 className="text-3xl font-bold mb-2">Bem-vindo de volta</h1>
-            <p className="text-zinc-400">Entre na sua conta para continuar aprendendo.</p>
+            <h1 className="text-3xl font-extrabold tracking-tight text-ink mb-2">Bem-vindo de volta</h1>
+            <p className="text-slate-600">Entre na sua conta para continuar.</p>
           </div>
 
           <form id="login-form" onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-zinc-300 mb-1.5">
+              <label htmlFor="email" className="label">
                 E-mail
               </label>
               <input
@@ -88,19 +84,19 @@ export default function LoginPage() {
                 placeholder="seu@email.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-zinc-800/60 border border-zinc-700 rounded-xl px-4 py-3 text-white placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all"
+                className="input"
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label htmlFor="password" className="block text-sm font-medium text-zinc-300">
+                <label htmlFor="password" className="block text-sm font-medium text-slate-700">
                   Senha
                 </label>
                 <Link
                   href="/auth/forgot-password"
                   id="forgot-password-link"
-                  className="text-sm text-sky-400 hover:text-sky-300 transition-colors"
+                  className="text-sm text-brand-600 hover:text-brand-700 transition-colors"
                 >
                   Esqueceu a senha?
                 </Link>
@@ -114,7 +110,7 @@ export default function LoginPage() {
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-zinc-800/60 border border-zinc-700 rounded-xl px-4 py-3 text-white placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all"
+                className="input"
               />
             </div>
 
@@ -123,7 +119,7 @@ export default function LoginPage() {
               <div
                 id="login-error"
                 role="alert"
-                className="flex items-center gap-2 bg-red-500/10 border border-red-500/20 text-red-400 text-sm px-4 py-3 rounded-xl"
+                className="alert-error flex items-center gap-2"
               >
                 <span aria-hidden>⚠️</span>
                 <span>{error}</span>
@@ -134,7 +130,7 @@ export default function LoginPage() {
               id="login-submit-btn"
               type="submit"
               disabled={loading}
-              className="w-full bg-sky-500 hover:bg-sky-400 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold py-3.5 rounded-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] mt-2 flex items-center justify-center gap-2"
+              className="btn-primary mt-2 w-full py-3.5 text-base"
             >
               {loading ? (
                 <>
@@ -147,12 +143,12 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <p className="text-center text-sm text-zinc-500 mt-6">
+          <p className="text-center text-sm text-slate-500 mt-6">
             Não tem uma conta?{' '}
             <Link
               href="/auth/register"
               id="go-to-register-link"
-              className="text-sky-400 hover:text-sky-300 font-medium transition-colors"
+              className="text-brand-600 hover:text-brand-700 font-medium transition-colors"
             >
               Criar conta
             </Link>

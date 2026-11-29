@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import Logo from './Logo'
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
@@ -14,37 +15,35 @@ export default function Navbar() {
 
   return (
     <nav
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-all duration-300 ${
         scrolled
-          ? 'navbar-solid'
-          : 'navbar-top'
+          ? 'border-slate-200/80 bg-white/90 shadow-sm shadow-brand-900/5 backdrop-blur'
+          : 'border-transparent bg-transparent'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-yellow-400 to-amber-500 flex items-center justify-center text-black font-bold text-sm shadow-sm shadow-yellow-500/30">
-            K
-          </div>
-          <span className="font-semibold text-lg tracking-tight">Kamble</span>
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-6">
+        <Logo />
+
+        <div className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
+          <Link href="#features" className="transition-colors hover:text-brand-700">
+            O que tem na sala
+          </Link>
+          <Link href="#for-whom" className="transition-colors hover:text-brand-700">
+            Para quem é
+          </Link>
+          <Link href="#how-it-works" className="transition-colors hover:text-brand-700">
+            Como funciona
+          </Link>
         </div>
 
-        <div className="hidden md:flex items-center gap-8 text-sm text-zinc-400">
-          <Link href="#features" className="hover:text-white transition-colors">Funcionalidades</Link>
-          <Link href="#how-it-works" className="hover:text-white transition-colors">Como funciona</Link>
-          <Link href="#levels" className="hover:text-white transition-colors">Níveis</Link>
-        </div>
-
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1 sm:gap-2">
           <Link
             href="/auth/login"
-            className="text-sm text-zinc-400 hover:text-white transition-colors px-4 py-2"
+            className="rounded-full px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:text-brand-700"
           >
             Entrar
           </Link>
-          <Link
-            href="/auth/register"
-            className="text-sm bg-yellow-400 hover:bg-yellow-300 text-black font-bold px-4 py-2 rounded-lg transition-all duration-200 hover:scale-105"
-          >
+          <Link href="/auth/register" className="btn-primary">
             Criar conta
           </Link>
         </div>

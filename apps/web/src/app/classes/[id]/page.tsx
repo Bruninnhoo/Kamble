@@ -56,8 +56,8 @@ export default function ClassPage() {
 
   if (open) {
     return (
-      <div className="h-dvh bg-[#09090b] flex flex-col p-3 md:p-6 gap-3">
-        <button onClick={() => setOpen(null)} className="self-start text-sm text-zinc-400 hover:text-zinc-200">
+      <div className="h-dvh bg-mist flex flex-col p-3 md:p-6 gap-3">
+        <button onClick={() => setOpen(null)} className="self-start text-sm text-slate-600 hover:text-slate-900">
           ← Voltar aos livros
         </button>
         <BookViewer
@@ -70,23 +70,23 @@ export default function ClassPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-[#09090b] px-4 py-6 md:px-10 md:py-10 max-w-3xl mx-auto">
-      <Link href={back} className="text-sm text-zinc-500 hover:text-zinc-300">
+    <div className="min-h-dvh bg-mist px-4 py-6 md:px-10 md:py-10 max-w-3xl mx-auto">
+      <Link href={back} className="text-sm text-slate-500 hover:text-slate-800">
         ← Dashboard
       </Link>
 
       <h1 className="text-2xl font-bold mt-4">{cls?.name ?? 'Turma'}</h1>
       {cls && (
-        <p className="text-sm text-zinc-500 mt-1">
+        <p className="text-sm text-slate-500 mt-1">
           Nível {cls.level}
           {cls.studentsCount !== undefined && ` · ${cls.studentsCount} aluno${cls.studentsCount === 1 ? '' : 's'}`}
         </p>
       )}
 
       <div className="flex items-center justify-between mt-8 mb-3">
-        <h2 className="text-sm font-semibold text-zinc-300">Livros</h2>
+        <h2 className="text-sm font-semibold text-slate-700">Livros</h2>
         {role === 'TEACHER' && (
-          <label className="cursor-pointer text-sm font-semibold px-4 py-2.5 rounded-xl bg-lime-500/20 text-lime-400 hover:bg-lime-500 hover:text-black transition-all">
+          <label className="btn-primary">
             {uploading ? 'Enviando…' : '+ Enviar PDF'}
             <input type="file" accept="application/pdf" className="hidden" onChange={handleUpload} disabled={uploading} />
           </label>
@@ -94,11 +94,11 @@ export default function ClassPage() {
       </div>
 
       {error && (
-        <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2 mb-3">{error}</p>
+        <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2 mb-3">{error}</p>
       )}
 
       {books.length === 0 ? (
-        <p className="text-sm text-zinc-600 py-10 text-center glass rounded-2xl">
+        <p className="text-sm text-slate-500 py-10 text-center card rounded-2xl">
           {role === 'TEACHER' ? 'Envie o primeiro livro desta turma.' : 'Nenhum livro disponível ainda.'}
         </p>
       ) : (
@@ -107,9 +107,9 @@ export default function ClassPage() {
             <li key={b.id}>
               <button
                 onClick={() => openBook(b.id)}
-                className="w-full text-left glass rounded-2xl px-4 py-4 hover:bg-white/5 transition-colors"
+                className="w-full text-left card rounded-2xl px-4 py-4 hover:bg-slate-100 transition-colors"
               >
-                <span className="text-sm text-zinc-200">📖 {b.title}</span>
+                <span className="text-sm text-slate-900">📖 {b.title}</span>
               </button>
             </li>
           ))}

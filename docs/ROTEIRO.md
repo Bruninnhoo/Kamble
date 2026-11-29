@@ -8,6 +8,7 @@ Cada etapa tem uma branch, um PR e um critério de pronto. Cada tarefa tem o tam
 | 1. Git, CI/CD e DevOps | Concluída |
 | 2. Rodar e limpar      | Concluída |
 | 3. Segurança e sessão  | Concluída |
+| 3b. Novo visual        | Em revisão |
 | 4. Hospedagem e CD     | Próxima   |
 | 5. Tela da turma       | Planejada |
 | 6. Convite             | Planejada |
@@ -84,6 +85,19 @@ Branch `fix/security-session`. Cada item leva o seu teste.
 - [x] 3.9 Handoff
 
 **Pronto quando:** um usuário de fora da turma recebe 403, e a sessão passa de 15 minutos sem novo login.
+
+## Etapa 3b: Novo visual
+
+Branch `feat/visual-redesign`. Só o web muda; nenhuma regra ou rota é alterada.
+
+- [x] 3b.1 Tema claro, branco com azul: cores, fonte e classes de botão, cartão e campo
+- [x] 3b.2 Landing page que explica para que serve o app, sem números inventados
+- [x] 3b.3 Login e cadastro
+- [x] 3b.4 Painéis, turma, nova turma e sessões
+- [x] 3b.5 Sala de aula e leitor do livro
+- [ ] 3b.6 Revisão do autor no navegador, com a API rodando
+
+**Pronto quando:** todas as telas usam o tema novo, e lint, tipos, testes e build passam.
 
 ## Etapa 4: Hospedagem e CD
 
