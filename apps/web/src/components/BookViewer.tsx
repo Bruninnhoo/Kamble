@@ -162,25 +162,25 @@ export function BookViewer({
             <button
               onClick={() => onPageChange(Math.max(1, page - 1))}
               disabled={page <= 1}
-              className="w-11 h-11 rounded-xl bg-white/5 text-zinc-300 hover:bg-white/10 disabled:opacity-30"
+              className="w-11 h-11 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-brand-50 hover:text-brand-700 disabled:opacity-30"
               aria-label="Página anterior"
             >
               ‹
             </button>
-            <span className="text-xs text-zinc-400 tabular-nums px-2">
+            <span className="text-xs text-slate-600 tabular-nums px-2">
               {page} / {numPages || '…'}
             </span>
             <button
               onClick={() => onPageChange(Math.min(numPages || page, page + 1))}
               disabled={!numPages || page >= numPages}
-              className="w-11 h-11 rounded-xl bg-white/5 text-zinc-300 hover:bg-white/10 disabled:opacity-30"
+              className="w-11 h-11 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-brand-50 hover:text-brand-700 disabled:opacity-30"
               aria-label="Próxima página"
             >
               ›
             </button>
           </div>
         ) : (
-          <span className="text-xs text-zinc-500 tabular-nums">
+          <span className="text-xs text-slate-500 tabular-nums">
             Página {page} / {numPages || '…'}
           </span>
         )}
@@ -192,14 +192,14 @@ export function BookViewer({
                 key={c}
                 onClick={() => setColor(c)}
                 aria-label={`Cor ${c}`}
-                className={`w-9 h-9 rounded-full border-2 ${color === c ? 'border-white' : 'border-transparent'}`}
+                className={`w-9 h-9 rounded-full border-2 ${color === c ? 'border-slate-900' : 'border-white'}`}
                 style={{ background: c }}
               />
             ))}
             {onClear && (
               <button
                 onClick={onClear}
-                className="h-11 px-3 rounded-xl bg-white/5 text-xs text-zinc-300 hover:bg-white/10"
+                className="h-11 px-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-700 hover:bg-brand-50 hover:text-brand-700"
               >
                 Limpar
               </button>
@@ -209,8 +209,8 @@ export function BookViewer({
       </div>
 
       {/* Page */}
-      <div ref={wrapRef} className="flex-1 min-h-0 overflow-auto rounded-xl bg-zinc-900">
-        {!doc && <p className="text-sm text-zinc-500 text-center py-16">Carregando livro…</p>}
+      <div ref={wrapRef} className="flex-1 min-h-0 overflow-auto rounded-xl bg-slate-200 border border-slate-200">
+        {!doc && <p className="text-sm text-slate-500 text-center py-16">Carregando livro…</p>}
         <div className="relative" style={{ width: width || undefined }}>
           <canvas ref={pdfCanvas} className="block bg-white" />
           <canvas
