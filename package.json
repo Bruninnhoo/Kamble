@@ -11,9 +11,9 @@
     "clean": "turbo run clean && rimraf node_modules"
   },
   "devDependencies": {
-    "turbo": "^2.11.13",
-    "prettier": "^3.10.1",
-    "rimraf": "^6.1.4",
+    "turbo": "^2.11.18",
+    "prettier": "^3.10.3",
+    "rimraf": "^6.1.7",
     "typescript": "^5.8.3"
   },
   "engines": {
